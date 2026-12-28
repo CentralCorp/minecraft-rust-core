@@ -1,4 +1,5 @@
 use std::borrow::Borrow;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::Stdio;
 
@@ -31,6 +32,9 @@ pub struct PreparedLaunch {
     pub main_class: String,
     pub game_args: Vec<String>,
     pub cwd: PathBuf,
+    /// Additional environment variables injected into the child JVM process (never passed in argv).
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub extra_env: HashMap<String, String>,
 }
 
 impl PreparedLaunch {
@@ -239,6 +243,7 @@ impl Launcher {
             main_class: built.main_class,
             game_args: built.game_args,
             cwd: game_dir,
+            extra_env: self.options.extra_env.clone(),
         })
     }
 
@@ -283,6 +288,13 @@ impl Launcher {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+
+        if !self.options.extra_env.is_empty() {
+            cmd.envs(&self.options.extra_env);
+        }
+        if !prepared.extra_env.is_empty() {
+            cmd.envs(&prepared.extra_env);
+        }
 
         #[cfg(windows)]
         {

@@ -640,6 +640,7 @@ async fn test_launcher_offline_prepare_token_redaction_and_process_spawn() {
         },
         screen: ScreenOptions::default(),
         memory: MemoryOptions::default(),
+        extra_env: std::collections::HashMap::new(),
     };
 
     let launcher = Launcher::new(opts.clone());
@@ -965,6 +966,7 @@ async fn test_spawn_prepared_with_on_spawn_lossy_utf8_logs_and_signal_exit_code(
         java: JavaOptions::default(),
         screen: ScreenOptions::default(),
         memory: MemoryOptions::default(),
+        extra_env: std::collections::HashMap::new(),
     };
 
     let launcher = Launcher::with_client(opts, minecraft_rust_core::shared_http_client());
@@ -974,6 +976,7 @@ async fn test_spawn_prepared_with_on_spawn_lossy_utf8_logs_and_signal_exit_code(
         main_class: "Main".to_string(),
         game_args: Vec::new(),
         cwd: root.clone(),
+        extra_env: std::collections::HashMap::new(),
     };
 
     let timeline = Arc::new(Mutex::new(Vec::<String>::new()));
@@ -1042,6 +1045,7 @@ async fn test_spawn_prepared_with_on_spawn_lossy_utf8_logs_and_signal_exit_code(
         main_class: "Main".to_string(),
         game_args: Vec::new(),
         cwd: root,
+        extra_env: std::collections::HashMap::new(),
     };
     let (sig_tx, sig_rx) = tokio::sync::oneshot::channel::<i32>();
     let sig_tx_m = Arc::new(Mutex::new(Some(sig_tx)));

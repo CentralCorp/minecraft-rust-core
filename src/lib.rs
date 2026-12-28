@@ -17,6 +17,7 @@
 //!   - [`status::ServerStatusClient`] with DNS SRV (`_minecraft._tcp.{host}`) resolution and exact UTF-8 byte-length VarInt framing.
 
 pub mod auth;
+pub mod auth_guard;
 pub mod bundle;
 pub mod config;
 pub mod downloader;
@@ -36,6 +37,10 @@ pub use auth::{
     mojang::{offline_login, YggdrasilClient},
     AccountMeta, AuthAccount, CapeInfo, MinecraftProfile, RoleInfo, SkinInfo, SkinVariant,
     UserInfo, XboxInfo,
+};
+pub use auth_guard::{
+    AuthGuardConfig, AuthGuardError, AuthGuardJwkKey, AuthGuardJwks, AuthGuardTicketPayload,
+    AuthGuardTicketRequest, AuthGuardTicketResponse, HandoffTicketFile,
 };
 pub use bundle::{BundleItem, BundleManager, CustomDistribution, PackageDescriptor};
 pub use config::{

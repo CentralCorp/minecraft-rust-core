@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fmt;
 use std::path::PathBuf;
 use std::str::FromStr;
@@ -590,6 +591,9 @@ pub struct LaunchOptions {
     pub screen: ScreenOptions,
     #[serde(default)]
     pub memory: MemoryOptions,
+    /// Additional environment variables injected into the spawned JVM process (never passed in argv).
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub extra_env: HashMap<String, String>,
 }
 
 impl LaunchOptions {

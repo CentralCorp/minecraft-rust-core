@@ -53,6 +53,7 @@ fn make_base_options(root: PathBuf) -> LaunchOptions {
             min: "2G".to_string(),
             max: "4G".to_string(),
         },
+        extra_env: std::collections::HashMap::new(),
     }
 }
 
