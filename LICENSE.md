@@ -1,77 +1,136 @@
-LUUXIS LICENSE v1.0 – LICENCE PERSONNALISÉE / CUSTOM LICENSE
+Required Notice: Copyright CentralCorp (https://github.com/CentralCorp)
+Required Notice: Credits for original concept/inspiration: Riptiaz / Luuxis
 
-Copyright © 2025 Luuxis
+---
 
-FRANÇAIS 🇫🇷
-────────────────────────────────────────────────────────────
+# PolyForm Noncommercial License 1.0.0
 
-Ce logiciel et son code source sont la propriété exclusive de l’auteur (ci-après « le Titulaire »).
-L’utilisation, la modification et la redistribution sont autorisées sous réserve du respect strict des conditions suivantes :
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
 
-1. 🛑 Interdiction d’usage commercial par des tiers  
-   - Il est strictement interdit de vendre, louer ou redistribuer ce code (ou ses dérivés) à des fins commerciales.  
-   - Toute utilisation commerciale directe du code est interdite, sauf autorisation écrite explicite du Titulaire.
+## Acceptance
 
-2. 💰 Microtransactions autorisées  
-   - La monétisation par microtransactions en jeu est autorisée, tant que :
-     - le code n’est pas vendu ni monétisé directement,
-     - le code source reste public et accessible.
+In order to get any license under these terms, you must agree
+to them as both strict obligations and conditions to all
+your licenses.
 
-3. 📂 Code source obligatoire et public  
-   - Toute version redistribuée ou modifiée doit publier son code source complet, librement et gratuitement accessible, sans restriction.
+## Copyright License
 
-4. 🧾 Attribution  
-   - Le nom de l’auteur original (« Luuxis ») doit être clairement mentionné dans toute redistribution ou version modifiée.
+The licensor grants you a copyright license for the
+software to do everything you might do with the software
+that would otherwise infringe the licensor's copyright
+in it for any permitted purpose.  However, you may
+only distribute the software according to [Distribution
+License](#distribution-license) and make changes or new works
+based on the software according to [Changes and New Works
+License](#changes-and-new-works-license).
 
-5. 🔐 Droit exclusif de revente par le créateur  
-   - Seul le Titulaire (Luuxis) est autorisé à vendre ou concéder une licence commerciale du code source.
+## Distribution License
 
-6. 🚫 Interdiction de modifier cette licence  
-   - Il est interdit de modifier, supprimer ou remplacer cette licence. Toute redistribution doit inclure cette licence sans altération.
+The licensor grants you an additional copyright license
+to distribute copies of the software.  Your license
+to distribute covers distributing the software with
+changes and new works permitted by [Changes and New Works
+License](#changes-and-new-works-license).
 
-7. ⚠️ Absence de garantie  
-   - Le logiciel est fourni "tel quel", sans garantie. L’auteur décline toute responsabilité pour tout dommage lié à son usage.
+## Notices
 
-8. ⚖️ Violation et poursuites  
-   - Tout non-respect entraîne la résiliation immédiate de cette licence. L’usage non autorisé peut entraîner des poursuites conformément aux articles L.122-1 et L.335-3 du Code de la propriété intellectuelle (France).
+You must ensure that anyone who gets a copy of any part of
+the software from you also gets a copy of these terms or the
+URL for them above, as well as copies of any plain-text lines
+beginning with `Required Notice:` that the licensor provided
+with the software.  For example:
 
-Par l’utilisation de ce logiciel, vous acceptez toutes les conditions de cette licence.
+> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
 
-────────────────────────────────────────────────────────────
+## Changes and New Works License
 
-ENGLISH 🇬🇧
-────────────────────────────────────────────────────────────
+The licensor grants you an additional copyright license to
+make changes and new works based on the software for any
+permitted purpose.
 
-This software and its source code are the exclusive property of the author (hereinafter “the Licensor”).  
-Use, modification, and redistribution are permitted under the following strict conditions:
+## Patent License
 
-1. 🛑 Prohibition of commercial use by third parties  
-   - It is strictly forbidden to sell, rent or redistribute this code (or any derivative) for commercial purposes.  
-   - Any direct commercial use of the code is forbidden unless explicitly authorized in writing by the Licensor.
+The licensor grants you a patent license for the software that
+covers patent claims the licensor can license, or becomes able
+to license, that you would infringe by using the software.
 
-2. 💰 Microtransactions allowed  
-   - In-game microtransaction monetization is allowed, as long as:
-     - the code itself is not sold or directly monetized,
-     - the source code remains public and freely accessible.
+## Noncommercial Purposes
 
-3. 📂 Mandatory public source code  
-   - Any redistributed or modified version must make its complete source code freely and publicly accessible, without restrictions.
+Any noncommercial purpose is a permitted purpose.
 
-4. 🧾 Attribution  
-   - The original author’s name (“Luuxis”) must be clearly credited in any redistribution or modified version.
+## Personal Uses
 
-5. 🔐 Exclusive resale rights reserved by the creator  
-   - Only the Licensor (Luuxis) is allowed to sell or license this software or its source code for commercial purposes.
+Personal use for research, experiment, and testing for
+the benefit of public knowledge, personal study, private
+entertainment, hobby projects, amateur pursuits, or religious
+observance, without any anticipated commercial application,
+is use for a permitted purpose.
 
-6. 🚫 License modification is forbidden  
-   - This license must not be altered, replaced, or removed. Any redistribution must include this license as-is.
+## Noncommercial Organizations
 
-7. ⚠️ No warranty  
-   - This software is provided “as is”, without any warranties. The author accepts no liability for any damage resulting from its use.
+Use by any charitable organization, educational institution,
+public research organization, public safety or health
+organization, environmental protection organization,
+or government institution is use for a permitted purpose
+regardless of the source of funding or obligations resulting
+from the funding.
 
-8. ⚖️ Violation and legal consequences  
-   - Any violation results in immediate termination of this license. Unauthorized use may lead to legal action under applicable copyright law.
+## Fair Use
 
-By using this software, you fully and irrevocably agree to the terms of this license.
+You may have "fair use" rights for the software under the
+law. These terms do not limit them.
 
-────────────────────────────────────────────────────────────
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of
+your licenses to anyone else, or prevent the licensor from
+granting licenses to anyone else.  These terms do not imply
+any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or
+contributes to infringement of any patent, your patent license
+for the software granted under these terms ends immediately. If
+your company makes such a claim, your patent license ends
+immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have
+violated any of these terms, or done anything with the software
+not covered by your licenses, your licenses can nonetheless
+continue if you come into full compliance with these terms,
+and take practical steps to correct past violations, within
+32 days of receiving notice.  Otherwise, all your licenses
+end immediately.
+
+## No Liability
+
+***As far as the law allows, the software comes as is, without
+any warranty or condition, and the licensor will not be liable
+to you for any damages arising out of these terms or the use
+or nature of the software, under any kind of legal claim.***
+
+## Definitions
+
+The **licensor** is the individual or entity offering these
+terms, and the **software** is the software the licensor makes
+available under these terms.
+
+**You** refers to the individual or entity agreeing to these
+terms.
+
+**Your company** is any legal entity, sole proprietorship,
+or other kind of organization that you work for, plus all
+organizations that have control over, are under the control of,
+or are under common control with that organization.  **Control**
+means ownership of substantially all the assets of an entity,
+or the power to direct its management and policies by vote,
+contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the
+software under these terms.
+
+**Use** means anything you do with the software requiring one
+of your licenses.

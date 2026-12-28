@@ -130,4 +130,4 @@ cargo test
 
 ## License
 
-Creative Commons Attribution-NonCommercial 4.0 International (`CC BY-NC 4.0`) — see [`LICENSE.md`](./LICENSE.md).
+[PolyForm Noncommercial License 1.0.0](./LICENSE.md) (source-available, non-commercial use only). Using this source code to produce a product or service for sale requires explicit written permission from CentralCorp.
