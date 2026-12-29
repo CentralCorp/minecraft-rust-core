@@ -523,14 +523,55 @@ pub async fn request_ticket(
         });
     }
 
-    let ticket_resp: AuthGuardTicketResponse = serde_json::from_value(val)
-        .map_err(|e| AuthGuardError::InvalidTicket(format!("Malformed ticket response: {e}")))?;
+    let ticket = val
+        .get("ticket")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| {
+            AuthGuardError::InvalidTicket("Malformed ticket response: missing field `ticket`".to_string())
+        })?
+        .to_string();
 
-    if !ticket_resp.ticket.starts_with(TICKET_PREFIX) {
+    if !ticket.starts_with(TICKET_PREFIX) {
         return Err(AuthGuardError::InvalidTicket(
             "Returned ticket does not start with 'ccag1.'".to_string(),
         ));
     }
+
+    let payload = parse_ticket_payload(&ticket)?;
+
+    let ok = val
+        .get("ok")
+        .and_then(|v| v.as_bool())
+        .unwrap_or_else(|| val.get("status").and_then(|v| v.as_str()) != Some("error"));
+
+    let pick_str = |keys: &[&str], fallback: &str| -> String {
+        for key in keys {
+            if let Some(s) = val.get(*key).and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
+                return s.to_string();
+            }
+        }
+        fallback.to_string()
+    };
+
+    let expires_at = val
+        .get("expires_at")
+        .or_else(|| val.get("exp"))
+        .and_then(|v| v.as_i64())
+        .unwrap_or(payload.exp);
+
+    let ticket_resp = AuthGuardTicketResponse {
+        ok,
+        jti: pick_str(&["jti"], &payload.jti),
+        kid: pick_str(&["kid"], &payload.kid),
+        uuid: pick_str(&["uuid", "sub"], &payload.sub),
+        username: pick_str(&["username", "name"], &payload.name),
+        provider: pick_str(&["provider"], &payload.provider),
+        instance: pick_str(&["instance"], &payload.instance),
+        expires_at,
+        ticket,
+    };
 
     Ok(ticket_resp)
 }
