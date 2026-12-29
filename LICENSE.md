@@ -1,5 +1,5 @@
 Required Notice: Copyright CentralCorp (https://github.com/CentralCorp)
-Required Notice: Credits for original concept/inspiration: Riptiaz / Luuxis
+Required Notice: Credits for original concept/inspiration: CentralCorp Team
 
 ---
 
