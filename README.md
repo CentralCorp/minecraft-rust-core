@@ -5,12 +5,13 @@
 It powers **[CentralCorp Launcher](https://github.com/CentralCorp/CentralCorp-Launcher)** (Tauri v2) with native concurrency, cryptographic file verification, multi-instance isolation, Auth-Guard ticket handoff, and zero-shell JVM process execution.
 
 <p>
+  <a href="https://crates.io/crates/minecraft-rust-core"><img src="https://img.shields.io/crates/v/minecraft-rust-core.svg" alt="crates.io"></a>
   <a href="https://centralcorp.github.io/en/"><img src="https://img.shields.io/badge/docs-centralcorp.github.io-0ea5e9.svg" alt="Documentation"></a>
   <a href="https://discord.gg/VCmNXHvf77"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2.svg?logo=discord&logoColor=white" alt="Discord"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-3451b2.svg" alt="License"></a>
 </p>
 
-**[Documentation](https://centralcorp.github.io/en/)** · **[Launcher](https://github.com/CentralCorp/CentralCorp-Launcher)** · **[Panel v2](https://github.com/CentralCorp/centralpanel-v2)** · **[Auth-Guard](https://github.com/CentralCorp/centralcorp-auth-guard)** · **[Discord Support](https://discord.gg/VCmNXHvf77)**
+**[crates.io](https://crates.io/crates/minecraft-rust-core)** · **[Documentation](https://centralcorp.github.io/en/)** · **[Launcher](https://github.com/CentralCorp/CentralCorp-Launcher)** · **[Panel v2](https://github.com/CentralCorp/centralpanel-v2)** · **[Auth-Guard](https://github.com/CentralCorp/centralcorp-auth-guard)** · **[Discord Support](https://discord.gg/VCmNXHvf77)**
 
 ---
 
