@@ -1,41 +1,45 @@
 # `minecraft-rust-core`
 
-Idiomatic, async, multi-instance Rust core library for launching **Minecraft: Java Edition** (`1.7.10` through `1.21+`) across Windows, macOS, and Linux (`x86_64`, `x86`, `aarch64`, `arm`).
+**`minecraft-rust-core`** is an idiomatic, async, multi-instance **Rust** core library for launching **Minecraft: Java Edition** (`1.7.10` through `1.21+` / `26.x`) across Windows, macOS, and Linux (`x86_64`, `x86`, `aarch64`, `arm`).
 
-Replaces the legacy TypeScript/Node.js `minecraft-java-core` package to power Tauri v2 desktop launchers with native concurrency, cryptographic file verification, multi-instance isolation, and zero-shell JVM process execution.
+It powers **[CentralCorp Launcher](https://github.com/CentralCorp/CentralCorp-Launcher)** (Tauri v2) with native concurrency, cryptographic file verification, multi-instance isolation, Auth-Guard ticket handoff, and zero-shell JVM process execution.
+
+<p>
+  <a href="https://centralcorp.github.io/en/"><img src="https://img.shields.io/badge/docs-centralcorp.github.io-0ea5e9.svg" alt="Documentation"></a>
+  <a href="https://discord.gg/VCmNXHvf77"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2.svg?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-3451b2.svg" alt="License"></a>
+</p>
+
+**[Documentation](https://centralcorp.github.io/en/)** · **[Launcher](https://github.com/CentralCorp/CentralCorp-Launcher)** · **[Panel v2](https://github.com/CentralCorp/centralpanel-v2)** · **[Auth-Guard](https://github.com/CentralCorp/centralcorp-auth-guard)** · **[Discord Support](https://discord.gg/VCmNXHvf77)**
 
 ---
 
 ## Features
 
 - **Multi-Provider Authentication (`auth`)**
-  - **Microsoft Live (`auth::microsoft::MicrosoftClient`)**: Full OAuth2 authorization code & redirect interception -> Xbox Live (`user.auth.xboxlive.com`) -> XSTS (`rp://api.minecraftservices.com/` + `http://xboxlive.com`) with human-readable `XErr` diagnostics (`2148916233`, `2148916235`, `2148916236`/`2148916237`, `2148916238`) -> Minecraft Services (`login_with_xbox`), full **Xbox Game Pass** support, token refresh, skin upload (`classic` / `slim`), and active cape management.
-  - **Azuriom AzAuth (`auth::azauth::AzAuthClient`)**: Full support for Azuriom installations at root or subfolder paths (e.g. `https://example.com/azuriom`), two-factor authentication (`AzAuthLoginResult::Requires2fa`), session verification, logout, and multipart PNG skin upload.
-  - **Mojang / Offline (`auth::mojang`)**: Deterministic Java-compatible UUIDv3 offline accounts (`OfflinePlayer:<username>`) and Yggdrasil authentication client.
+  - **Microsoft Live (`auth::microsoft::MicrosoftClient`)**: Full OAuth2 authorization code & redirect interception → Xbox Live → XSTS (with clear `XErr` diagnostics) → Minecraft Services, **Xbox Game Pass** support, token refresh, skin upload (`classic` / `slim`), and active cape management.
+  - **Azuriom AzAuth (`auth::azauth::AzAuthClient`)**: Supports root or subfolder Azuriom installations, two-factor authentication (`AzAuthLoginResult::Requires2fa`), session verification, logout, and multipart PNG skin upload.
+  - **Mojang / Offline (`auth::mojang`)**: Deterministic Java-compatible UUIDv3 offline accounts (`OfflinePlayer:<username>`) and Yggdrasil client.
 - **Multi-Instance Isolation (`config`, `bundle`, `launch`)**
-  - Shared root caches: `<path>/assets`, `<path>/libraries`, `<path>/versions`, and `<path>/runtime` (deduplicating JREs, Vanilla assets, and Maven libraries across all instances).
-  - Isolated instance directories: `<path>/instances/<slug>` (`--gameDir`, JVM `cwd`, custom distribution files, `.jar-disable` optional mods, recursive `ignored` files & folders, and safe `verify` file cleaning that protects `saves`, `screenshots`, `logs`, `crash-reports`, and `launcher_config`).
-  - Isolated loader directories: `<path>/loader/<slug>/<loader>-<mc>-<build>` so concurrent or distinct modpack instances never overwrite each other's loader profiles or patch markers.
+  - Shared root caches: `<path>/assets`, `<path>/libraries`, `<path>/versions`, and `<path>/runtime` (deduplicating JREs, assets, and libraries across instances).
+  - Isolated instance directories: `<path>/instances/<slug>` (`--gameDir`, JVM `cwd`, custom distribution files, `.jar-disable` optional mods, recursive `ignored` paths, and safe `verify` cleaning protecting `saves`, `screenshots`, `logs`, and `crash-reports`).
+  - Isolated loader directories: `<path>/loader/<slug>/<loader>-<mc>-<build>`.
 - **Full Mod Loader Support (`loader`)**
   - **Forge** (`1.7.10` – `1.21+`: legacy `versionInfo`, jar-mod overlay, and modern `install_profile.json` + `processors`)
-  - **NeoForge** (`1.20.1` legacy `net.neoforged:forge` and `1.20.2` – `1.21+` modern `net.neoforged:neoforge`)
-  - **Fabric** (Meta v2), **LegacyFabric** (Meta v2), and **Quilt** (Meta v3)
+  - **NeoForge** (`1.20.1` legacy `net.neoforged:forge` and `1.20.2+` modern `net.neoforged:neoforge`)
+  - **Fabric** (Meta v2), **LegacyFabric** (Meta v2, MC ≤ `1.13.2`), and **Quilt** (Meta v3)
 - **Java Runtime Resolution (`java`)**
-  - Resolves custom `java.path`, Mojang's official Java Runtime manifest (`windows-x64/x86/arm64`, `mac-os/mac-os-arm64` + `intel_enabled_mac`, `linux/linux-i386`), and Azul Zulu Metadata API fallback (`.zip` / `.tar.gz` extraction with macOS `.jre/Contents/Home/bin/java` resolution and Unix `0o755` permissions).
+  - Custom `java.path`, Mojang official JRE manifest (`windows-x64/x86/arm64`, `mac-os/mac-os-arm64`, `linux/linux-i386`), and Azul Zulu Metadata API fallback (`.zip` / `.tar.gz` extraction with macOS `.jre/Contents/Home/bin/java` resolution).
 - **Atomic Bounded Downloader (`downloader`)**
-  - `tokio::sync::Semaphore` concurrency control, destination path deduplication, HTTP `2xx` enforcement, `.part` temporary files with streaming SHA-1 / MD5 verification before atomic rename, and rolling `Speed` (`bytes/sec`) & `Estimated` (`seconds`) telemetry.
+  - `tokio::sync::Semaphore` concurrency control, path deduplication, HTTP `2xx` checks, `.part` streaming SHA-1/MD5 verification before atomic rename, plus `Speed` & `Estimated` telemetry.
 - **Minecraft Server Ping (`status`)**
-  - Async SLP (`0x00` Handshake + `0x00` Status Request + `0x01` Ping/Pong) with automatic `_minecraft._tcp.{host}` DNS SRV resolution and exact UTF-8 byte-length VarInt packet framing.
-
----
+  - Async SLP handshake/status/ping with `_minecraft._tcp.{host}` DNS SRV resolution and exact UTF-8 VarInt framing.
 
 ## Quick Start
 
-### Add Dependency
-
 ```toml
 [dependencies]
-minecraft-rust-core = { path = "../minecraft-java-core" }
+minecraft-rust-core = { path = "../minecraft-rust-core" }
 ```
 
 ### Launch an Isolated Instance
@@ -53,12 +57,12 @@ use minecraft_rust_core::{
 #[tokio::main]
 async fn main() -> minecraft_rust_core::CoreResult<()> {
     let options = LaunchOptions {
-        url: Some("https://panel.example.com/utils/instances/faction/files".into()),
+        url: Some("https://panel.example.com/utils/instances/survival/files".into()),
         authenticator: offline_login("PlayerOne"),
         timeout_ms: 10_000,
         path: PathBuf::from("/path/to/.centralcorp"),
         version: "1.21.1".into(),
-        instance: Some("faction".into()),
+        instance: Some("survival".into()),
         detached: true,
         intel_enabled_mac: false,
         concurrent_downloads: 8,
@@ -77,21 +81,15 @@ async fn main() -> minecraft_rust_core::CoreResult<()> {
         auto_connect: None,
         java: JavaOptions::default(),
         screen: ScreenOptions::default(),
-        memory: MemoryOptions {
-            min: "2G".into(),
-            max: "4G".into(),
-        },
+        memory: MemoryOptions { min: "2G".into(), max: "4G".into() },
     };
 
     let launcher = Launcher::new(options);
     let pid = launcher
-        .launch(Arc::new(|event| match event {
-            LaunchEvent::Progress { downloaded, total, element } => {
-                println!("[{element}] {downloaded}/{total} bytes");
+        .launch(Arc::new(|event| {
+            if let LaunchEvent::Data { line } = event {
+                println!("{line}");
             }
-            LaunchEvent::Data { line } => println!("{line}"),
-            LaunchEvent::Close { exit_code } => println!("Exited with code {exit_code}"),
-            _ => {}
         }))
         .await?;
 
@@ -100,29 +98,27 @@ async fn main() -> minecraft_rust_core::CoreResult<()> {
 }
 ```
 
----
-
 ## Module Hierarchy
 
 | Module | Description |
 | --- | --- |
 | `error` | `CoreError` (`thiserror::Error` + `serde::Serialize`) and `CoreResult<T>` |
 | `config` | `LaunchOptions`, `LoaderOptions`, `LoaderType`, `JavaOptions`, `MemoryOptions`, `ScreenOptions`, `ServerConnect` |
-| `events` | `LaunchEvent` (`Check`, `Progress`, `Speed`, `Estimated`, `Extract`, `Patch`, `Data`, `Close`, `Error`) & `EventCallback` |
-| `auth::microsoft` | `MicrosoftClient` (`authorization_url`, `extract_code_from_redirect_url`, `authenticate_with_code`, `refresh`, `get_profile`, `upload_skin`, `set_active_cape`) |
-| `auth::azauth` | `AzAuthClient` (`login` with `AzAuthLoginResult`, `verify`, `logout`, `upload_skin`) |
+| `events` | `LaunchEvent` & `EventCallback` |
+| `auth::microsoft` | `MicrosoftClient` (OAuth2, Xbox Live, XSTS, MC profile, skin, cape) |
+| `auth::azauth` | `AzAuthClient` (login with 2FA, verify, logout, skin upload) |
 | `auth::mojang` | `offline_login`, `offline_uuid`, and `YggdrasilClient` |
-| `status` | `ServerStatusClient` & `ServerStatusResponse` (DNS SRV + SLP VarInt framing) |
+| `status` | `ServerStatusClient` (DNS SRV + SLP VarInt framing) |
 | `downloader` | `Downloader`, `DownloadTask`, `ExpectedHash` |
-| `bundle` | `BundleManager` & `BundleItem` (`fetch_custom_distribution`, `check_bundle`, `check_files`) |
-| `java` | `resolve_java_runtime` (Custom -> Mojang JRE Manifest -> Azul Zulu API) |
-| `minecraft` | `manifest`, `libraries`, `assets`, and `arguments` (SemVer classpath deduplication & ARM LWJGL overrides) |
+| `bundle` | `BundleManager` & `BundleItem` |
+| `java` | `resolve_java_runtime` (Custom → Mojang JRE → Azul Zulu) |
+| `minecraft` | `manifest`, `libraries`, `assets`, and `arguments` |
 | `loader` | `forge`, `neoforge`, `meta_loader` (`Fabric`, `LegacyFabric`, `Quilt`), and `patcher` |
 | `launch` | `Launcher` (`prepare`, `launch`) & `PreparedLaunch` |
 
----
+## Testing & Installation
 
-## Running Tests
+For complete setup instructions with CentralCorp Launcher, read the **[CentralCorp Documentation](https://centralcorp.github.io/en/install/prerequis)** or join our **[Discord Server](https://discord.gg/VCmNXHvf77)**.
 
 ```bash
 cargo test
@@ -130,4 +126,4 @@ cargo test
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](./LICENSE.md) (source-available, non-commercial use only). Using this source code to produce a product or service for sale requires explicit written permission from CentralCorp.
+**[PolyForm Noncommercial License 1.0.0](LICENSE.md)** (source-available, non-commercial use only). Commercial use requires explicit written permission from CentralCorp.

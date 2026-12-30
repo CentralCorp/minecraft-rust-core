@@ -2,7 +2,7 @@
 name = "minecraft-rust-core"
 version = "5.0.0"
 edition = "2021"
-authors = ["CentralCorp", "Riptiaz", "Luuxis"]
+authors = ["CentralCorp"]
 description = "Async Rust core library for launching Minecraft: Java Edition (Vanilla & Modded, Multi-Instance, Microsoft/AzAuth/Mojang Auth)"
 license-file = "LICENSE.md"
 repository = "https://github.com/CentralCorp/minecraft-rust-core"
