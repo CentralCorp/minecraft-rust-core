@@ -109,7 +109,7 @@ pub fn extract_zip_archive(
 
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
-        let raw_name = entry.name().to_string();
+        let raw_name = entry.name()?.to_string();
 
         if skip_meta_inf && raw_name.replace('\\', "/").starts_with("META-INF") {
             continue;
@@ -282,7 +282,7 @@ pub fn extract_zip_prefix_to_dir(
         if entry.is_dir() {
             continue;
         }
-        let name = entry.name().replace('\\', "/");
+        let name = entry.name()?.replace('\\', "/");
         let trimmed = name.trim_start_matches('/');
         let Some(stripped) = trimmed.strip_prefix(&clean_prefix) else {
             continue;

@@ -1222,7 +1222,7 @@ fn extract_package_zip(
         let mut entry = archive.by_index(i)?;
         let unix_exec = entry.unix_mode().map(|m| m & 0o111 != 0).unwrap_or(false);
 
-        let raw_name = entry.name().to_string();
+        let raw_name = entry.name()?.to_string();
         if entry.is_dir() || raw_name.ends_with('/') || raw_name.ends_with('\\') {
             continue;
         }
