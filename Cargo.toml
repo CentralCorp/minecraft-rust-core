@@ -1,11 +1,17 @@
 [package]
 name = "minecraft-rust-core"
-version = "5.0.0"
+version = "27.1.0"
 edition = "2021"
 authors = ["CentralCorp"]
 description = "Async Rust core library for launching Minecraft: Java Edition (Vanilla & Modded, Multi-Instance, Microsoft/AzAuth/Mojang Auth)"
+readme = "README.md"
+homepage = "https://centralcorp.github.io/"
+documentation = "https://docs.rs/minecraft-rust-core"
 license-file = "LICENSE.md"
 repository = "https://github.com/CentralCorp/minecraft-rust-core"
+keywords = ["minecraft", "launcher", "tauri", "async", "auth"]
+categories = ["games", "api-bindings", "asynchronous"]
+exclude = [".github/*", "target/*"]
 
 [lib]
 name = "minecraft_rust_core"
@@ -34,6 +40,7 @@ thiserror = "2.0"
 tokio = { version = "1.40", features = [
     "fs",
     "io-util",
+    "macros",
     "net",
     "process",
     "rt",

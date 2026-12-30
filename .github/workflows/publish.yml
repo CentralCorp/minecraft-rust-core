@@ -1,0 +1,91 @@
+name: Publish to crates.io
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run cargo publish --dry-run without publishing'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Verify, Publish & Release
+    runs-on: ubuntu-latest
+    # On branch push, only publish when Cargo.toml version is not yet on crates.io
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Read Cargo.toml version
+        id: meta
+        shell: bash
+        run: |
+          VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Crate version: ${VERSION}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+            if [[ "${TAG_VERSION}" != "${VERSION}" ]]; then
+              echo "::error::Tag version (${TAG_VERSION}) does not match Cargo.toml version (${VERSION})"
+              exit 1
+            fi
+          fi
+
+      - name: Check if version already exists on crates.io
+        id: check
+        shell: bash
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -A "CentralCorp-CI (https://github.com/CentralCorp/minecraft-rust-core)" \
+            "https://crates.io/api/v1/crates/minecraft-rust-core/${{ steps.meta.outputs.version }}")
+          echo "crates.io version check HTTP status: ${STATUS}"
+          if [[ "${STATUS}" == "200" ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run test suite
+        if: steps.check.outputs.exists == 'false' || inputs.dry_run == true
+        run: cargo test
+
+      - name: Dry-run publish
+        if: inputs.dry_run == true
+        run: cargo publish --dry-run
+
+      - name: Publish to crates.io
+        if: steps.check.outputs.exists == 'false' && inputs.dry_run != true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [[ -z "${CARGO_REGISTRY_TOKEN}" ]]; then
+            echo "::error::Secret CARGO_REGISTRY_TOKEN is not configured in repository settings."
+            exit 1
+          fi
+          cargo publish
+
+      - name: Create GitHub Release (for tag pushes)
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.dry_run != true
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
