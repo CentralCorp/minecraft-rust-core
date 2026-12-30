@@ -101,6 +101,11 @@ pub async fn resolve_vanilla_version(
     let manifest_opt = fetch_or_load_manifest(http, &manifest_cache_path).await;
 
     let version_id = resolve_version_shorthand(trimmed_req, manifest_opt.as_ref())?;
+    if version_id.is_empty() || is_unsafe_version_segment(&version_id) {
+        return Err(CoreError::VersionNotFound(format!(
+            "Unsafe Minecraft version id '{version_id}'"
+        )));
+    }
     let local_version_json_path = root_dir
         .join("versions")
         .join(&version_id)

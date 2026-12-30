@@ -63,6 +63,18 @@ pub(crate) async fn collect_vanilla_assets_parsed(
     let index_url = asset_index.get("url").and_then(|u| u.as_str());
     let expected_sha1 = asset_index.get("sha1").and_then(|s| s.as_str());
 
+    if index_id.is_empty()
+        || index_id.contains('/')
+        || index_id.contains('\\')
+        || index_id == "."
+        || index_id == ".."
+        || index_id.contains('\0')
+    {
+        return Err(crate::error::CoreError::Other(format!(
+            "Unsafe asset index id '{index_id}'"
+        )));
+    }
+
     let local_index_path = root_dir
         .join("assets")
         .join("indexes")
@@ -80,7 +92,10 @@ pub(crate) async fn collect_vanilla_assets_parsed(
     let mut seen_hashes = HashSet::with_capacity(parsed.objects.len());
     for obj in parsed.objects.values() {
         let hash = obj.hash.trim();
-        if hash.len() < 2 || !seen_hashes.insert(hash.to_ascii_lowercase()) {
+        if hash.len() != 40
+            || !hash.bytes().all(|b| b.is_ascii_hexdigit())
+            || !seen_hashes.insert(hash.to_ascii_lowercase())
+        {
             continue;
         }
         let prefix = &hash[..2];

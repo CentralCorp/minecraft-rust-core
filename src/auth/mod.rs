@@ -34,7 +34,7 @@ impl AccountType {
 
 /// Unified player authentication account compatible with IndexedDB persistence
 /// across Azuriom (`AZauth`), `Microsoft`, and `Mojang` / Offline modes.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct AuthAccount {
     pub access_token: String,
     pub client_token: String,
@@ -53,6 +53,41 @@ pub struct AuthAccount {
     pub profile: Option<MinecraftProfile>,
     #[serde(default, alias = "xboxAccount", skip_serializing_if = "Option::is_none")]
     pub xbox: Option<XboxInfo>,
+}
+
+impl std::fmt::Debug for AuthAccount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthAccount")
+            .field(
+                "access_token",
+                &if self.access_token.is_empty() {
+                    ""
+                } else {
+                    "[REDACTED]"
+                },
+            )
+            .field(
+                "client_token",
+                &if self.client_token.is_empty() {
+                    ""
+                } else {
+                    "[REDACTED]"
+                },
+            )
+            .field(
+                "refresh_token",
+                &self.refresh_token.as_deref().map(|_| "[REDACTED]"),
+            )
+            .field("expires_at", &self.expires_at)
+            .field("uuid", &self.uuid)
+            .field("name", &self.name)
+            .field("user_properties", &self.user_properties)
+            .field("meta", &self.meta)
+            .field("user_info", &self.user_info)
+            .field("profile", &self.profile)
+            .field("xbox", &self.xbox)
+            .finish()
+    }
 }
 
 /// Account session metadata.

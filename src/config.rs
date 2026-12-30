@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::fmt;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
 use std::str::FromStr;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -639,9 +639,13 @@ impl LaunchOptions {
     /// ensuring two instances or loader builds never overwrite each other's configs.
     pub fn loader_dir(&self, resolved_mc_version: &str) -> PathBuf {
         if let Some(ref custom) = self.loader.path {
-            let trimmed = custom.trim().trim_start_matches("./").trim_matches('/');
-            if !trimmed.is_empty() && trimmed != "loader" {
-                return self.path.join(trimmed);
+            let raw = custom.trim();
+            if !raw.is_empty() && raw != "loader" {
+                if let Some(safe_rel) = sanitize_relative_subpath(raw) {
+                    if safe_rel != Path::new("loader") {
+                        return self.path.join(safe_rel);
+                    }
+                }
             }
         }
 
@@ -669,20 +673,52 @@ impl LaunchOptions {
     /// Resolves `mcp` path relative to the instance game directory (or root path).
     pub fn resolved_mcp_path(&self) -> Option<PathBuf> {
         let raw = self.mcp.as_deref()?.trim();
-        if raw.is_empty() {
-            return None;
-        }
-        let candidate = PathBuf::from(raw);
-        if candidate.is_absolute() {
-            Some(candidate)
-        } else {
-            Some(self.game_dir().join(candidate))
-        }
+        let safe_rel = sanitize_relative_subpath(raw)?;
+        Some(self.game_dir().join(safe_rel))
     }
 
     /// Returns `concurrent_downloads` clamped to `[1, 64]`.
     pub fn clamped_concurrency(&self) -> usize {
         self.concurrent_downloads.clamp(1, 64)
+    }
+}
+
+/// Sanitizes a relative sub-path so it cannot be absolute, contain drive prefixes/null bytes,
+/// or traverse outside its parent directory via `..`.
+pub(crate) fn sanitize_relative_subpath(raw: &str) -> Option<PathBuf> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.contains('\0')
+        || trimmed.starts_with('/')
+        || trimmed.starts_with('\\')
+    {
+        return None;
+    }
+
+    let bytes = trimmed.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        return None;
+    }
+
+    let normalized = trimmed.replace('\\', "/");
+    let path = Path::new(&normalized);
+    if path.is_absolute() {
+        return None;
+    }
+
+    let mut clean = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::Normal(seg) => clean.push(seg),
+            Component::CurDir => {}
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => return None,
+        }
+    }
+
+    if clean.as_os_str().is_empty() {
+        None
+    } else {
+        Some(clean)
     }
 }
 

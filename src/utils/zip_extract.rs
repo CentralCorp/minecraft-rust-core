@@ -11,6 +11,7 @@ use crate::error::CoreResult;
 use crate::utils::hash_cache::clear_readonly_if_exists;
 
 const ARCHIVE_IO_BUF_SIZE: usize = 64 * 1024;
+const MAX_IN_MEMORY_ZIP_ENTRY_BYTES: u64 = 64 * 1024 * 1024;
 
 /// Sanitizes an archive entry path to prevent ZipSlip / path-traversal attacks.
 /// Returns `None` if the entry contains parent-directory (`..`) traversal, null bytes, or an empty relative path.
@@ -135,18 +136,18 @@ pub fn extract_zip_archive(
         #[cfg(unix)]
         if entry.is_symlink() {
             let mut target_str = String::new();
-            entry.read_to_string(&mut target_str)?;
-            let link_target = PathBuf::from(target_str.trim());
-            if !link_target
-                .components()
-                .any(|c| matches!(c, Component::ParentDir))
-                || is_safe_relative_symlink(&out_path, &link_target, dest_dir)
-            {
-                let _ = fs::remove_file(&out_path);
-                let _ = std::os::unix::fs::symlink(&link_target, &out_path);
-                extracted.push(out_path);
-                continue;
+            let _ = (&mut entry).take(4097).read_to_string(&mut target_str);
+            if target_str.len() <= 4096 {
+                let link_target = PathBuf::from(target_str.trim());
+                if !link_target.as_os_str().is_empty()
+                    && is_safe_relative_symlink(&out_path, &link_target, dest_dir)
+                {
+                    let _ = fs::remove_file(&out_path);
+                    let _ = std::os::unix::fs::symlink(&link_target, &out_path);
+                    extracted.push(out_path);
+                }
             }
+            continue;
         }
 
         let unix_mode = entry.unix_mode();
@@ -229,12 +230,27 @@ pub fn read_zip_entry_bytes(archive_path: &Path, entry_name: &str) -> CoreResult
     let normalized = entry_name.trim_start_matches('/').replace('\\', "/");
 
     for candidate in [entry_name, normalized.as_str()] {
-        if let Ok(mut entry) = zip.by_name(candidate) {
+        if let Ok(entry) = zip.by_name(candidate) {
             if entry.is_dir() {
                 return Ok(None);
             }
-            let mut bytes = Vec::with_capacity(entry.size() as usize);
-            entry.read_to_end(&mut bytes)?;
+            if entry.size() > MAX_IN_MEMORY_ZIP_ENTRY_BYTES {
+                return Err(crate::error::CoreError::Other(format!(
+                    "ZIP entry '{candidate}' exceeds maximum in-memory size ({} bytes)",
+                    MAX_IN_MEMORY_ZIP_ENTRY_BYTES
+                )));
+            }
+            let cap = (entry.size() as usize).min(MAX_IN_MEMORY_ZIP_ENTRY_BYTES as usize);
+            let mut bytes = Vec::with_capacity(cap);
+            entry
+                .take(MAX_IN_MEMORY_ZIP_ENTRY_BYTES + 1)
+                .read_to_end(&mut bytes)?;
+            if bytes.len() as u64 > MAX_IN_MEMORY_ZIP_ENTRY_BYTES {
+                return Err(crate::error::CoreError::Other(format!(
+                    "ZIP entry '{candidate}' exceeded maximum in-memory size ({} bytes)",
+                    MAX_IN_MEMORY_ZIP_ENTRY_BYTES
+                )));
+            }
             return Ok(Some(bytes));
         }
     }

@@ -391,6 +391,49 @@ fn is_paired_jvm_flag(token: &str) -> bool {
     )
 }
 
+fn is_dangerous_jvm_arg(token: &str) -> bool {
+    let lower = token.trim().to_ascii_lowercase();
+    const PREFIXES: &[&str] = &[
+        "-xx:onerror",
+        "-xx:onoutofmemoryerror",
+        "-xx:errorfile",
+        "-javaagent",
+        "-agentpath",
+        "-agentlib",
+        "-xbootclasspath",
+        "-djava.system.class.loader",
+    ];
+    for prefix in PREFIXES {
+        if let Some(rest) = lower.strip_prefix(prefix) {
+            if rest.is_empty()
+                || rest.starts_with('=')
+                || rest.starts_with(':')
+                || rest.starts_with('/')
+                || rest.starts_with(char::is_whitespace)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn is_dangerous_jvm_arg_standalone(token: &str) -> bool {
+    matches!(
+        token.trim().to_ascii_lowercase().as_str(),
+        "-xx:onerror"
+            | "-xx:onoutofmemoryerror"
+            | "-xx:errorfile"
+            | "-javaagent"
+            | "-agentpath"
+            | "-agentlib"
+            | "-xbootclasspath"
+            | "-xbootclasspath/a"
+            | "-xbootclasspath/p"
+            | "-djava.system.class.loader"
+    )
+}
+
 fn contains_contiguous_pair(args: &[String], flag: &str, val: &str) -> bool {
     args.windows(2).any(|w| w[0] == flag && w[1] == val)
 }
@@ -501,6 +544,16 @@ fn build_jvm_arguments(
     // Custom user/instance JVM args (preserving paired flags like repeated `--add-opens A --add-opens B`)
     let mut custom_iter = custom_jvm_tokens.into_iter().peekable();
     while let Some(tok) = custom_iter.next() {
+        if is_dangerous_jvm_arg(&tok) {
+            if is_dangerous_jvm_arg_standalone(&tok) {
+                if let Some(next_tok) = custom_iter.peek() {
+                    if !next_tok.starts_with('-') {
+                        let _ = custom_iter.next();
+                    }
+                }
+            }
+            continue;
+        }
         if is_paired_jvm_flag(&tok) {
             if let Some(val) = custom_iter.next() {
                 if !contains_contiguous_pair(&jvm_args, &tok, &val) {
@@ -703,12 +756,12 @@ fn build_game_arguments(
         .as_ref()
         .map(|x| x.xuid.as_str())
         .filter(|s| !s.is_empty())
-        .unwrap_or(&auth.access_token)
+        .unwrap_or("")
         .to_string();
     let client_id = if !auth.client_token.is_empty() {
         auth.client_token.clone()
     } else {
-        auth.access_token.clone()
+        auth.uuid.clone()
     };
     let quick_play_mp = options
         .auto_connect

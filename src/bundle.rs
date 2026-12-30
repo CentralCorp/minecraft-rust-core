@@ -1231,7 +1231,16 @@ fn extract_package_zip(
             continue;
         };
 
+        let safe_rel_norm = normalize_rel_path(&safe_rel.to_string_lossy());
+        if matches_any_prefix(&safe_rel_norm, std::iter::once("launcher_config")) {
+            continue;
+        }
+
         let canonical_dest = manager.game_dir.join(&safe_rel);
+        let canonical_key = normalize_full_path_key(&canonical_dest);
+        if !expected_hashes.is_empty() && !expected_hashes.contains_key(&canonical_key) {
+            continue;
+        }
 
         // 1. Respect existing `ignored` files/folders (`options.txt`, `shaderpacks/`, `launcher_config/`)
         if canonical_dest.exists() && manager.is_ignored_path(&canonical_dest) {
@@ -1274,7 +1283,6 @@ fn extract_package_zip(
             }
         };
 
-        let canonical_key = normalize_full_path_key(&canonical_dest);
         if let Some(expected_sha1) = expected_hashes.get(&canonical_key) {
             if !actual_sha1.eq_ignore_ascii_case(expected_sha1) {
                 let _ = std::fs::remove_file(&part_path);
